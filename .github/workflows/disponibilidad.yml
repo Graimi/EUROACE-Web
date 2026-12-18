@@ -1,0 +1,37 @@
+name: Disponibilidad web
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/disponibilidad.yml']
+permissions: {}
+concurrency:
+  group: disponibilidad
+  cancel-in-progress: false
+jobs:
+  comprobar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Comprobar HTTPS y contenido público
+        shell: bash
+        run: |
+          set -eu
+          # Tras publicar, dar tiempo al alojamiento para actualizar la portada.
+          if [ "$GITHUB_EVENT_NAME" = push ]; then sleep 35; fi
+          for intento in 1 2 3; do
+            if curl --proto '=https' --connect-timeout 8 --max-time 20 -fsS \
+                -o portada.html -w '%{http_code}' 'https://observatorioeuroace.com/' > estado &&
+               grep -qx 200 estado &&
+               grep -Fqi 'EUROACE' portada.html &&
+               grep -Fqi '<main' portada.html; then
+              echo 'Portada disponible por HTTPS y con el contenido esperado.'
+              exit 0
+            fi
+            echo "Intento $intento: HTTP $(cat estado)"
+            if [ "$intento" != 3 ]; then sleep 25; fi
+          done
+          echo '::error::Revisar https://observatorioeuroace.com/ tras tres comprobaciones fallidas de HTTPS, respuesta o contenido.'
+          exit 1
