@@ -109,6 +109,29 @@ export function EssentialNewsCarousel({ language }: { language: Language }) {
             <div className="he-news-media">
               <img
                 src={item.image.src}
+                srcSet={
+                  [
+                    'seville.jpg',
+                    'coordination.jpg',
+                    'ubi-observatory.jpg',
+                  ].some(
+                    (name) => item.image.src === '/home-proposals/news/' + name,
+                  )
+                    ? [480, 800]
+                        .map(
+                          (w) =>
+                            item.image.src.replace(
+                              /\.jpg$/,
+                              '-' + w + '.webp',
+                            ) +
+                            ' ' +
+                            w +
+                            'w',
+                        )
+                        .join(', ')
+                    : undefined
+                }
+                sizes="(max-width: 760px) 94vw, (max-width: 1080px) 47vw, 410px"
                 alt={item.copy[language].imageAlt}
                 width={item.image.width}
                 height={item.image.height}
@@ -125,7 +148,11 @@ export function EssentialNewsCarousel({ language }: { language: Language }) {
               </div>
               <h3>{item.copy[language].title}</h3>
               <p>{item.copy[language].summary}</p>
-              <a className="hp-link" href={item.url} aria-label={t.readNews + ': ' + item.copy[language].title}>
+              <a
+                className="hp-link"
+                href={item.url}
+                aria-label={t.readNews + ': ' + item.copy[language].title}
+              >
                 {t.readNews}
                 <ArrowUpRight size={18} aria-hidden="true" />
               </a>

@@ -24,7 +24,7 @@ export async function createRingsScene(
     antialias: true,
     alpha: true,
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, framing === 'compact' ? 1.25 : 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor(0xffffff, 0);
   const scene = new THREE.Scene();
@@ -146,6 +146,11 @@ export async function createRingsScene(
   function tick(time: number) {
     frame = 0;
     if (disposed) return;
+    // Limit the decorative scene to about 30 fps on high refresh displays.
+    if (framing === 'compact' && previous && time - previous < 32) {
+      schedule();
+      return;
+    }
     if (previous) elapsed += Math.min((time - previous) / 1000, 0.05);
     previous = time;
     draw();

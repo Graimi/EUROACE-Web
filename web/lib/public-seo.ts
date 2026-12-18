@@ -133,11 +133,14 @@ export function metadataFor(path: keyof typeof pages, lang: Lang): Metadata {
   const copy = pages[path][lang];
   const title = path === '/' ? names[lang] + ' | ' + copy.title : copy.title + ' | ' + names[lang];
   const description = copy.description;
+  const image = origin + '/brand/euroace-' + (lang === 'pt' ? 'pt' : 'es') + '.png';
   return {
     title, description,
     robots: { index: true, follow: true },
     alternates: { canonical: url, languages },
+    twitter: { card: 'summary_large_image', title, description, images: [image] },
     openGraph: { type: 'website', title, description, url, siteName: names[lang],
+      images: [{ url: image, width: 1200, height: 630, alt: names[lang] }],
       locale: { es: 'es_ES', pt: 'pt_PT', en: 'en_GB' }[lang] },
   };
 }
