@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import type { Metadata } from 'next';
 import './globals.css';
 import './proposals.css';
@@ -40,11 +41,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const lang = (await headers()).get('x-euroace-language');
   return (
-    <html lang="es">
+    <html lang={lang === 'pt' || lang === 'en' ? lang : 'es'}>
       <body>{children}</body>
     </html>
   );

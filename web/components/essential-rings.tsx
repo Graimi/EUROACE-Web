@@ -23,27 +23,44 @@ export function EssentialRings({
     const target = canvas.current;
     if (!target) return;
     let dispose: (() => void) | undefined;
-    void import('@/lib/rings-scene')
-      .then(async ({ createRingsScene }) => {
-        if (controller.signal.aborted) return;
-        const instance = await createRingsScene(
-          target,
-          controller.signal,
-          'combined',
-          compact ? 'compact' : 'default',
-        );
-        if (!instance) return;
-        if (controller.signal.aborted) {
-          instance.dispose();
-          return;
-        }
-        dispose = () => instance.dispose();
-        setReady(true);
-      })
-      .catch(() => {
-        /* Preserve the original vector fallback when WebGL is unavailable. */
-      });
+    // Keep the vector artwork on small screens and for reduced motion.
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const start = () => {
+      if (motion.matches || controller.signal.aborted) return;
+      void import('@/lib/rings-scene')
+        .then(async ({ createRingsScene }) => {
+          if (controller.signal.aborted) return;
+          const instance = await createRingsScene(
+            target,
+            controller.signal,
+            'combined',
+            compact ? 'compact' : 'default',
+          );
+          if (!instance) return;
+          if (controller.signal.aborted) {
+            instance.dispose();
+            return;
+          }
+          dispose = () => instance.dispose();
+          setReady(true);
+        })
+        .catch(() => {
+          /* Preserve the original vector fallback when WebGL is unavailable. */
+        });
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (
+        !entry.isIntersecting ||
+        motion.matches ||
+        (compact && window.innerWidth < 768)
+      )
+        return;
+      observer.disconnect();
+      start();
+    });
+    observer.observe(target);
     return () => {
+      observer.disconnect();
       controller.abort();
       dispose?.();
     };
