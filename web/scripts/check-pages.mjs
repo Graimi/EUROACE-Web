@@ -29,7 +29,8 @@ for (const page of pages) {
   assert.equal(response.status, 200, page.href);
   const html = await response.text();
   const head = html.split('</head>')[0];
-  assert.ok(head.includes('hreflang=') || head.includes('hrefLang='), page.href);
+  const lang = page.searchParams.get('lang') || 'es';
+  assert.ok(head.includes('<html lang="' + lang + '"'), page.href);
   assert.ok(
     head.includes('rel="canonical" href="' + page.href + '"'),
     page.href,
