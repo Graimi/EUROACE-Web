@@ -24,6 +24,7 @@ export function EssentialNewsCarousel({ language }: { language: Language }) {
     const element = track.current;
     if (!element) return;
     const cards = element.children;
+    if (cards.length < 2) return;
     const step =
       (cards[1] as HTMLElement).offsetLeft -
       (cards[0] as HTMLElement).offsetLeft;
@@ -53,6 +54,7 @@ export function EssentialNewsCarousel({ language }: { language: Language }) {
     const element = track.current;
     if (!element) return;
     const cards = element.children;
+    if (cards.length < 2) return;
     const step =
       (cards[1] as HTMLElement).offsetLeft -
       (cards[0] as HTMLElement).offsetLeft;
@@ -123,7 +125,7 @@ export function EssentialNewsCarousel({ language }: { language: Language }) {
               </div>
               <h3>{item.copy[language].title}</h3>
               <p>{item.copy[language].summary}</p>
-              <a className="hp-link" href={item.url}>
+              <a className="hp-link" href={item.url} aria-label={t.readNews + ': ' + item.copy[language].title}>
                 {t.readNews}
                 <ArrowUpRight size={18} aria-hidden="true" />
               </a>

@@ -465,6 +465,7 @@ function NewsPage({ language }: { language: Language }) {
               key={item.id}
             >
               <img
+                decoding="async"
                 src={item.image.src}
                 alt={item.copy[language].imageAlt}
                 width={item.image.width}
@@ -584,6 +585,8 @@ function EventsPage({ language }: { language: Language }) {
             ].map((event) => (
               <article key={event.date}>
                 <img
+                  decoding="async"
+                  loading="lazy"
                   src={event.item.image.src}
                   alt={event.item.copy[language].imageAlt}
                   width={event.item.image.width}
@@ -790,8 +793,8 @@ const pageBodies = {
   contacto: ContactPage,
 };
 
-export function AtlasPage({ section }: { section: Section }) {
-  const language = useSiteLanguage();
+export function AtlasPage({ section, initialLanguage }: { section: Section; initialLanguage?: Language }) {
+  const language = useSiteLanguage(initialLanguage);
   const t = atlasPageCopy[language];
   const project = projectCopy[language];
   const Body = pageBodies[section];

@@ -13,11 +13,11 @@ function read(): Language {
   return language === 'pt' || language === 'en' ? language : 'es';
 }
 
-export function useSiteLanguage() {
+export function useSiteLanguage(initialLanguage: Language = 'es') {
   const language = useSyncExternalStore(
     subscribe,
     read,
-    () => 'es' as Language,
+    () => initialLanguage,
   );
   useEffect(() => {
     document.documentElement.lang = language;

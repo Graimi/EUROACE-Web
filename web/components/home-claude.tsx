@@ -89,14 +89,16 @@ function SectionHead({
 }
 
 export function HomeClaude({
+  initialLanguage,
   version = 2,
   review = false,
 }: {
+  initialLanguage?: 'es' | 'pt' | 'en';
   version?: 1 | 2;
   review?: boolean;
 }) {
   const v2 = version === 2;
-  const language = useSiteLanguage();
+  const language = useSiteLanguage(initialLanguage);
   const t = essentialCopy[language];
   const project = projectCopy[language];
   const ui = labels[language];

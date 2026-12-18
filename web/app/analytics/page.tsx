@@ -1,8 +1,11 @@
-import type { Metadata } from 'next';
+import { metadataFor, pageLanguage, type PageProps } from '@/lib/public-seo';
 import { AtlasPage } from '@/components/atlas-page';
 
-export const metadata: Metadata = { title: 'EUROACE | Analytics' };
+export async function generateMetadata(props: PageProps) {
+  return metadataFor('/analytics', await pageLanguage(props));
+}
 
-export default function Page() {
-  return <AtlasPage section="analytics" />;
+export default async function Page(props: PageProps) {
+  const language = await pageLanguage(props);
+  return <AtlasPage section="analytics" initialLanguage={language} />;
 }
